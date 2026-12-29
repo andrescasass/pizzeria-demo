@@ -84,11 +84,10 @@ dialog::backdrop{background:#2b100d99}
 .seg label{position:relative;display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:10px;box-shadow:inset 0 0 0 2px #b98f89;cursor:pointer}
 .seg input{position:absolute;opacity:0}.seg label:has(:checked){background:var(--deep);color:#fff;box-shadow:none}.seg label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
 .line-item{display:flex;align-items:center;gap:8px;padding-block:8px;border-bottom:1px solid var(--line)}.line-item span:first-child{flex:1}
+.q:disabled{opacity:.4;cursor:default}#waBtn:disabled{opacity:.5;cursor:default}#limit{background:#fff1c9;border-radius:12px;padding:14px 16px}
 .q{width:44px;padding:0;font-size:20px;background:#fbe4e0}
 .sum{display:flex;justify-content:space-between}.sum.t{font:400 24px/1.2 Caprasimo,Georgia,serif}
 .wa{background:#25d366;color:#0b2914;min-height:52px}.wa svg{width:24px;height:24px;flex:none}form .wa,#done .wa{width:100%}#toast{position:fixed;inset:auto 16px 92px;margin:auto;width:fit-content;background:var(--ink);color:#fff;border-radius:12px;padding:12px 18px;z-index:9;font-weight:600}.msg{white-space:pre-wrap;background:#dcf8c6;border-radius:12px;padding:16px;overflow-wrap:anywhere}
-.go{background:var(--red);color:#fff;min-height:52px;width:100%}
-.ticket{background:#fff6d9;border-radius:12px;padding:18px;display:grid;gap:6px;overflow-wrap:anywhere}
 .own{display:grid;grid-template-columns:minmax(0,1fr) 84px 84px 92px;gap:8px;align-items:center;font-size:15px}
 .hrs{display:grid;grid-template-columns:38px minmax(0,1fr) minmax(0,1fr) 84px;gap:8px;align-items:center;font-size:15px}
 .own label:has([type=checkbox]),.hrs label,.chk{display:flex!important;align-items:center;gap:6px;font-size:14px!important;min-height:44px}
@@ -140,12 +139,12 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--red);flex:none;ma
 <dl id="hours"></dl><a class="btn" data-tel></a></div></div></section>
 
 <section class="band"><div class="wrap ways">
-<div><h3>Para recoger</h3><p>Pide por internet o por teléfono, escoge la hora y paga cuando lo recojas.</p></div>
+<div><h3>Para recoger</h3><p>Pide por WhatsApp o por teléfono, escoge la hora y paga cuando lo recojas.</p></div>
 <div><h3>A domicilio</h3><p>Llevamos tu pedido a cualquier parte del pueblo por <span data-fee></span>. ¿Vives en una vereda? Llámanos y miramos cómo te lo hacemos llegar.</p></div>
 <div><h3>Para comer en el local</h3><p>Las familias son bienvenidas y tenemos sillas para niños. Si pides con anticipación, tu comida puede estar lista cuando llegues.</p></div>
 </div></section>
 
-<section class="cloth crowd" id="groups"><div class="wrap"><div class="in"><h2>¿Comida para un equipo, una clase o una familia grande?</h2><p>Cumpleaños, partidos, eventos del colegio y reuniones. Cuéntanos cuántas personas son y te recomendamos cuántas pizzas pedir.</p><div class="acts"><a class="btn wa" id="waGroup" target="_blank" rel="noopener"></a><a class="btn" data-tel></a></div></div></div></section>
+<section class="cloth crowd" id="groups"><div class="wrap"><div class="in"><h2>¿Comida para un equipo, una clase o una familia grande?</h2><p>Cumpleaños, partidos, eventos del colegio y reuniones. Cuéntanos cuántas personas son y te recomendamos cuántas pizzas pedir. Si son más de <span data-max></span>, haz tu pedido por aquí y lo organizamos con tiempo.</p><div class="acts"><a class="btn wa" id="waGroup" target="_blank" rel="noopener"></a><a class="btn" data-tel></a></div></div></div></section>
 </main>
 <footer><div class="wrap"><span class="name" data-b="name"></span><span>Carrera 5 # 10-24</span><span data-b="phone"></span></div></footer>
 
@@ -155,6 +154,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--red);flex:none;ma
 <div class="body" id="empty"><p>Todavía no hay nada. Agrega una pizza del menú y aparecerá aquí.</p><button data-close>Volver al menú</button></div>
 <form class="body" id="form">
 <div id="lines"></div>
+<p id="limit" role="status" hidden></p>
 <fieldset><legend>¿Cómo lo quieres?</legend><div class="seg">
 <label><input type="radio" name="mode" value="Pickup" id="m1" checked>Recoger</label><label><input type="radio" name="mode" value="Delivery" id="m2">Domicilio</label><label><input type="radio" name="mode" value="Eat in" id="m3">En el local</label></div>
 <label>¿Cuándo?<select id="when"></select></label>
@@ -163,7 +163,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--red);flex:none;ma
 <label id="addrL" hidden>Dirección de entrega<input id="addr" autocomplete="street-address"></label>
 <label>¿Algo que debamos saber? (opcional)<input id="note"></label></fieldset>
 <div id="sums"></div>
-<button class="btn wa" id="waBtn"></button><button class="go" id="webBtn">Pedir por la página</button><p style="font-size:15px">Pagas al recibir, en efectivo o con tarjeta.</p>
+<button class="btn wa" id="waBtn"></button><p style="font-size:15px">El restaurante te confirma por WhatsApp antes de preparar tu pedido. Pagas al recibir, en efectivo o con tarjeta.</p>
 </form>
 <div class="body" id="done" hidden></div></dialog>
 
@@ -177,8 +177,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const DAYS=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
 
 // ---- Sample details: replace these with the real ones ----
-const SAMPLE=()=>({name:'La Tavola Pizzeria',phone:'300 000 0000',wa:'',cur:'$',fee:4000,v:2,closedOn:'',
- deal:{n:'La mesa familiar',d:'Una margarita grande, una pepperoni grande, pan de ajo y una gaseosa',p:92000,off:false},
+const SAMPLE=()=>({name:'La Tavola Pizzeria',phone:'300 000 0000',wa:'',cur:'$',fee:4000,v:2,max:5,closedOn:'',
+ deal:{z:2,n:'La mesa familiar',d:'Una margarita grande, una pepperoni grande, pan de ajo y una gaseosa',p:92000,off:false},
  hours:DAYS.map((_,i)=>i==1?{o:'11:00',c:'21:00',x:true}:{o:'11:00',c:i>4?'22:00':'21:00',x:false}),
  items:[
  {k:'pizza',n:'Margarita',d:'Tomate, mozzarella y albahaca fresca',t:['mozz','basil'],p:28000,l:42000},
@@ -196,7 +196,7 @@ const SAMPLE=()=>({name:'La Tavola Pizzeria',phone:'300 000 0000',wa:'',cur:'$',
 const KEY='pizza-demo-1';let D=SAMPLE();
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.items?.length===D.items.length){const b=D,ok=(n,d)=>s.v==2||n>=1000?n:d,old=/^(Two large pizzas of|A large margherita|Una margarita grande, una pepperoni grande, pan de ajo y un refresco$)/;
  D={...b,...s,v:2,cur:'$',fee:ok(s.fee,b.fee),phone:s.phone=='555-0142'?b.phone:s.phone,
-  deal:{...s.deal,p:ok(s.deal.p,b.deal.p),n:s.deal.n=='The family table'?b.deal.n:s.deal.n,d:old.test(s.deal.d)?b.deal.d:s.deal.d},
+  deal:{...b.deal,...s.deal,p:ok(s.deal.p,b.deal.p),n:s.deal.n=='The family table'?b.deal.n:s.deal.n,d:old.test(s.deal.d)?b.deal.d:s.deal.d},
   items:b.items.map((t,i)=>({...t,p:ok(s.items[i].p,t.p),off:s.items[i].off,...(t.l?{l:ok(s.items[i].l,t.l)}:{})}))}}}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch{}};
 let cart={};
@@ -254,6 +254,7 @@ const addB=(id,label,p,n)=>`<button class="add" data-add="${id}" aria-label="Agr
 function site(){
  all('[data-b]').forEach(e=>e.textContent=D[e.dataset.b]);
  all('[data-tel]').forEach(e=>{e.href='tel:'+D.phone.replace(/[^\d+]/g,'');e.setAttribute('aria-label','Llamar al '+D.phone);e.innerHTML=e.dataset.tel?`${TEL}<span class="num">${esc(D.phone)}</span>`:'Llama al '+esc(D.phone)});
+ all('[data-max]').forEach(e=>e.textContent=most());
  all('[data-fee]').forEach(e=>e.textContent=cash(D.fee));
  const s=status();all('[data-status]').forEach(e=>{e.textContent=s.t;e.classList.toggle('yes',s.open)});
  $('deal').parentNode.hidden=D.deal.off;
@@ -272,31 +273,33 @@ const waURL=t=>{let n=D.wa.replace(/\D/g,'');if(n.length==10)n='57'+n;return'htt
 const look=id=>{if(id=='deal')return D.deal.off?null:{n:D.deal.n,p:D.deal.p};const[i,z]=id.split('-'),t=D.items[i];return!t||t.off?null:{n:t.n+(z=='l'?' grande':z=='m'?' mediana':''),p:z=='l'?t.l:t.p}};
 const mode=()=>document.querySelector('[name=mode]:checked').value;
 const lines=()=>Object.entries(cart).map(([id,q])=>({id,q,...look(id)})).filter(l=>l.n);
+// Pizzas in one unit of a line: the offer counts as D.deal.z, sides and drinks as none
+const each=id=>id=='deal'?D.deal.z:id.endsWith('-s')?0:1;
+const most=()=>Math.max(1,D.max),pizzas=()=>lines().reduce((a,l)=>a+l.q*each(l.id),0),fits=id=>!each(id)||pizzas()+each(id)<=most();
 const total=()=>lines().reduce((a,l)=>a+l.q*l.p,0)+(mode()=='Delivery'?D.fee:0);
 function order(){
  const L=lines(),n=L.reduce((a,l)=>a+l.q,0),del=mode()=='Delivery';
  $('barBtn').textContent=n?`Ver pedido (${n})`:'Pedir';
  $('empty').hidden=n>0||!$('done').hidden;$('form').hidden=!n||!$('done').hidden;
- $('lines').innerHTML=L.map(l=>`<div class="line-item"><span><b>${esc(l.n)}</b><br>${money(l.p*l.q)}</span><button type="button" class="q" data-dec="${l.id}" aria-label="Quitar uno: ${esc(l.n)}">−</button><span>${l.q}</span><button type="button" class="q" data-add="${l.id}" aria-label="Agregar uno: ${esc(l.n)}">+</button></div>`).join('');
+ $('lines').innerHTML=L.map(l=>`<div class="line-item"><span><b>${esc(l.n)}</b><br>${money(l.p*l.q)}</span><button type="button" class="q" data-dec="${l.id}" aria-label="Quitar uno: ${esc(l.n)}">−</button><span>${l.q}</span><button type="button" class="q" data-add="${l.id}" ${fits(l.id)?'':'disabled'} aria-label="Agregar uno: ${esc(l.n)}">+</button></div>`).join('');
+ const z=pizzas(),m=most();$('limit').hidden=z<m;$('waBtn').disabled=z>m;
+ $('limit').innerHTML=(z>m?`El máximo es de ${m} pizzas por pedido. Quita alguna para continuar.`:`Llegaste al máximo de ${m} pizzas por pedido.`)+` ¿Necesitas más? <a href="${esc($('waGroup').href)}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a> o llámanos al ${esc(D.phone)}.`;
  $('addrL').hidden=!del;$('addr').required=del;
  $('sums').innerHTML=(del?`<p class="sum"><span>Domicilio</span><span>${money(D.fee)}</span></p>`:'')+`<p class="sum t"><span>Total</span><span>${money(total())}</span></p>`}
 
 $('waBtn').innerHTML=WA+'Pedir por WhatsApp';$('waGroup').innerHTML=WA+'Escríbenos por WhatsApp';
 $('form').addEventListener('submit',e=>{e.preventDefault();
- if(e.submitter?.id=='waBtn'){const g=i=>$(i).value.trim(),del=mode()=='Delivery';
+ const g=i=>$(i).value.trim(),del=mode()=='Delivery';
   const t=[`Hola, quiero hacer un pedido en ${D.name}:`,'',...lines().map(l=>`• ${l.q} × ${l.n}: ${cash(l.q*l.p)}`),...(del?[`• Domicilio: ${cash(D.fee)}`]:[]),`*Total: ${cash(total())}*`,'',`*${{Pickup:'Para recoger',Delivery:'A domicilio','Eat in':'Para comer en el local'}[mode()]}*: ${g('when')}`,...(del?[`Dirección: ${g('addr')}`]:[]),`Nombre: ${g('who')}`,`Celular: ${g('tel')}`,...(g('note')?[`Nota: ${g('note')}`]:[])].join('\n'),u=waURL(t);
-  $('done').innerHTML=`<h3>Tu pedido está listo para enviar</h3><p class="msg">${esc(t)}</p><a class="btn wa" href="${esc(u)}" target="_blank" rel="noopener">${WA}Abrir WhatsApp</a><p>${D.wa?'Se abre el chat del restaurante con este mensaje. Solo falta tocar enviar.':'Esto es una demo: elige a quién enviarle el mensaje para ver cómo llega. En la página definitiva se abre directo el chat del restaurante.'}</p><button data-back style="background:#fbe4e0">Cambiar el pedido</button><button data-close>Volver a la página</button>`;
-  $('done').hidden=false;order();$('order').scrollTop=0;return}
- const v=i=>esc($(i).value.trim());
- $('done').innerHTML=`<h3>Esto es lo que recibiría la cocina</h3><div class="ticket"><b>${{Pickup:'Para recoger',Delivery:'A domicilio','Eat in':'Para comer en el local'}[mode()]}: ${v('when')}</b>${lines().map(l=>`<span>${l.q} × ${esc(l.n)}</span>`).join('')}<b>Total ${money(total())}</b><span>${v('who')}, ${v('tel')}</span>${mode()=='Delivery'?`<span>${v('addr')}</span>`:''}${v('note')?`<span>Nota: ${v('note')}</span>`:''}</div><p>Esto es una demo, así que no se envió ningún pedido. En la página definitiva le llegaría al restaurante.</p><button data-close>Volver a la página</button>`;
- $('done').hidden=false;cart={};$('form').reset();order();$('order').scrollTop=0});
+  $('done').innerHTML=`<h3>Tu pedido está listo para enviar</h3><p class="msg">${esc(t)}</p><a class="btn wa" href="${esc(u)}" target="_blank" rel="noopener">${WA}Abrir WhatsApp</a><p>${D.wa?'Se abre el chat del restaurante con este mensaje. Toca enviar y espera la confirmación.':'Esto es una demo: elige a quién enviarle el mensaje para ver cómo llega. En la página definitiva se abre directo el chat del restaurante.'}</p><button data-back style="background:#fbe4e0">Cambiar el pedido</button><button data-close>Volver a la página</button>`;
+  $('done').hidden=false;order();$('order').scrollTop=0});
 $('form').addEventListener('change',order);
 
 // ---- Owner view ----
 const get=p=>p.split('.').reduce((o,k)=>o[k],D),set=(p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((o,x)=>o[x],D)[l]=v};
 const inp=(p,lab,type='text')=>`<input id="o-${p.replace(/\./g,'-')}" data-p="${p}" ${type=='number'?'type="text" inputmode="numeric" data-n':`type="${type}"`} ${type=='checkbox'?(get(p)?'checked':''):`value="${esc(type=='number'?dots(get(p)):get(p))}"`} ${lab?`aria-label="${esc(lab)}"`:''}>`;
 const hour=(p,lab)=>{const v=get(p),T=Array.from({length:48},(_,i)=>String(i>>1).padStart(2,'0')+(i%2?':30':':00'));if(!T.includes(v))T.push(v),T.sort();return`<select id="o-${p.replace(/\./g,'-')}" data-p="${p}" aria-label="${lab}">${T.map(t=>`<option value="${esc(t)}" ${t==v?'selected':''}>${t?clock(at(new Date,mins(t))):'Sin hora'}</option>`).join('')}</select>`};
-function ownerForm(){$('of').innerHTML=`<fieldset><legend>Datos básicos</legend><label>Nombre del restaurante${inp('name')}</label><label>Teléfono${inp('phone')}</label><label>WhatsApp para recibir pedidos${inp('wa')}</label><label>Valor del domicilio${inp('fee','','number')}</label><label class="chk"><input type="checkbox" id="o-today" ${D.closedOn==dayKey(new Date)?'checked':''}>Hoy cerrado</label></fieldset>
+function ownerForm(){$('of').innerHTML=`<fieldset><legend>Datos básicos</legend><label>Nombre del restaurante${inp('name')}</label><label>Teléfono${inp('phone')}</label><label>WhatsApp para recibir pedidos${inp('wa')}</label><label>Valor del domicilio${inp('fee','','number')}</label><label>Máximo de pizzas por pedido${inp('max','','number')}</label><label class="chk"><input type="checkbox" id="o-today" ${D.closedOn==dayKey(new Date)?'checked':''}>Hoy cerrado</label></fieldset>
 <fieldset><legend>Oferta especial</legend><label>Nombre${inp('deal.n')}</label><label>Qué incluye${inp('deal.d')}</label><label>Precio${inp('deal.p','','number')}</label><label class="chk">${inp('deal.off','','checkbox')}Ocultar la oferta</label></fieldset>
 <fieldset><legend>Precios y productos agotados</legend><p style="font-size:15px">En las pizzas, el primer precio es la mediana y el segundo, la grande.</p>${D.items.map((t,i)=>`<div class="own"><b>${t.n}</b>${inp(`items.${i}.p`,'Precio: '+t.n+(t.l?' mediana':''),'number')}${t.l?inp(`items.${i}.l`,'Precio: '+t.n+' grande','number'):'<span></span>'}<label><input type="checkbox" id="o-off-${i}" data-p="items.${i}.off" ${t.off?'checked':''} aria-label="${t.n}: agotado">Agotado</label></div>`).join('')}</fieldset>
 <fieldset><legend>Horario</legend>${[1,2,3,4,5,6,0].map(i=>`<div class="hrs"><b>${DAYS[i].slice(0,3)}</b>${hour(`hours.${i}.o`,DAYS[i]+': abre')}${hour(`hours.${i}.c`,DAYS[i]+': cierra')}<label>${inp(`hours.${i}.x`,DAYS[i]+': cerrado','checkbox')}Cerrado</label></div>`).join('')}</fieldset>`}
@@ -315,7 +318,7 @@ let hide;const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearT
 document.addEventListener('click',e=>{if(e.target.closest('[data-tel]')&&D.phone=='300 000 0000'){e.preventDefault();toast('Este número es de ejemplo. Aquí irá el del restaurante.')}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');
  if(e.target.nodeName=='DIALOG')return e.target.close();if(!b)return;const d=b.dataset;
- if(d.add||d.dec){const id=d.add||d.dec,inside=b.closest('#lines');cart[id]=(cart[id]||0)+(d.add?1:-1);if(cart[id]<1)delete cart[id];order();if(!inside)toast('Agregado: '+look(id).n);if(inside)(document.querySelector(`#lines [data-${d.add?'add':'dec'}="${id}"]`)||$('order').querySelector('[data-close]')).focus()}
+ if(d.add||d.dec){const id=d.add||d.dec,inside=b.closest('#lines');if(d.add&&!fits(id))return toast(`Máximo ${most()} pizzas por pedido. Para más, escríbenos o llámanos.`);cart[id]=(cart[id]||0)+(d.add?1:-1);if(cart[id]<1)delete cart[id];order();if(!inside)toast('Agregado: '+look(id).n);if(inside)(document.querySelector(`#lines [data-${d.add?'add':'dec'}="${id}"]:enabled`)||document.querySelector(`#lines [data-dec="${id}"]`)||$('order').querySelector('[data-close]')).focus()}
  if('open'in d){$('done').hidden=true;slots();order();$('order').showModal()}
  if('back'in d){$('done').hidden=true;order()}
  if('close'in d)b.closest('dialog').close()});
